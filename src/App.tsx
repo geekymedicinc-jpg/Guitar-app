@@ -7,6 +7,7 @@ import InstrumentSetup from './components/InstrumentSetup';
 import ChordControls from './components/ChordControls';
 import VoicingPanel from './components/VoicingPanel';
 import IdentifyPanel from './components/IdentifyPanel';
+import ProgressionsTab from './components/progressions/ProgressionsTab';
 import { degreeCategory } from './components/degreeStyle';
 import { INSTRUMENT_PRESETS, tuningToPitchClasses } from './instruments/presets';
 import {
@@ -29,7 +30,7 @@ import type { CustomTuning } from './storage/settings';
 
 const DEFAULT_PRESET = INSTRUMENT_PRESETS[0]; // 6-string guitar
 
-type Mode = 'chordToFretboard' | 'fretboardToChord';
+type Mode = 'chordToFretboard' | 'fretboardToChord' | 'progressions';
 
 export default function App() {
   const [mode, setMode] = useState<Mode>('chordToFretboard');
@@ -234,6 +235,9 @@ export default function App() {
         <button type="button" className={mode === 'fretboardToChord' ? 'active' : ''} onClick={() => setMode('fretboardToChord')}>
           Fretboard → Chord
         </button>
+        <button type="button" className={mode === 'progressions' ? 'active' : ''} onClick={() => setMode('progressions')}>
+          Chord Progressions
+        </button>
       </div>
 
       <div className="layout">
@@ -265,7 +269,7 @@ export default function App() {
         </div>
 
         <div className="main">
-          {mode === 'chordToFretboard' ? (
+          {mode === 'chordToFretboard' && (
             <>
               <h2 className="chord-heading">{chordLabel}</h2>
               <Fretboard
@@ -292,7 +296,8 @@ export default function App() {
                 />
               )}
             </>
-          ) : (
+          )}
+          {mode === 'fretboardToChord' && (
             <>
               <IdentifyPanel matches={matches} notesPlayedCount={playedPcs.length} />
               <Fretboard
@@ -308,6 +313,9 @@ export default function App() {
               />
               <p className="hint">Tap a string's name to mute/unmute it. Tap the fretboard to choose a fret; tap the "0" column for an open string.</p>
             </>
+          )}
+          {mode === 'progressions' && (
+            <ProgressionsTab tuning={tuningPcs} stringNames={tuningNames} numFrets={numFrets} />
           )}
         </div>
       </div>

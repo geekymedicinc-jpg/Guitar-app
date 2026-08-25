@@ -14,6 +14,14 @@
 /** A pitch class is one of the 12 notes of the chromatic scale, 0 = C, 1 = C#/Db, ... 11 = B */
 export type PitchClass = number;
 
+/** A musical key: a tonic pitch class plus major/minor mode. Used by the
+ *  Roman-numeral progression system. */
+export type KeyMode = 'major' | 'minor';
+export interface Key {
+  tonic: PitchClass;
+  mode: KeyMode;
+}
+
 /** How a single string is currently played. */
 export type StringSelection =
   | { type: 'muted' }

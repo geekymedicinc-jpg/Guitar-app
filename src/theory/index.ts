@@ -5,3 +5,7 @@ export * from './fretboard';
 export * from './chordTones';
 export * from './voicing';
 export * from './identify';
+export * from './scales';
+export * from './romanNumerals';
+export * from './progressions';
+export * from './voiceLeading';

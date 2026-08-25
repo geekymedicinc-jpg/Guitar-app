@@ -27,11 +27,12 @@ on your phone if it's on the same network).
 npm test
 ```
 
-This runs the music-theory engine's test suite (56 tests as of this
+This runs the music-theory engine's test suite (90 tests as of this
 writing) covering note parsing/enharmonics, fretboard math for several
 different tunings (including non-guitar ones like a 3-string G-D-G cigar
-box), chord formulas, chord-tone generation, the voicing search engine, and
-chord identification.
+box), chord formulas, chord-tone generation, the voicing search engine,
+chord identification, Roman-numeral <-> chord conversion, the progression
+library, and the progression-aware voice-leading optimiser.
 
 ## How the app is organised
 
@@ -40,14 +41,21 @@ src/
   theory/         Pure music-theory engine - plain TypeScript, no React,
                    no UI. This is the "brain": pitch classes, note parsing,
                    chord formulas, fretboard math, the chord-voicing search
-                   algorithm, and chord identification. Fully unit tested.
+                   algorithm, chord identification, scales/keys, Roman
+                   numerals, the progression library, and the progression
+                   voice-leading optimiser. Fully unit tested.
   theory/__tests__/  Automated tests for the engine above.
   instruments/    Instrument presets (just starting tuning + fret count -
                    convenient defaults, not special-cased logic).
   storage/        Tiny localStorage wrapper for saving custom tunings.
   components/     React UI components (fretboard grid, instrument setup,
                    chord pickers, voicing browser, chord-match list).
-  App.tsx         Wires the UI together and holds the app's state.
+  components/progressions/  UI for the Chord Progressions tab (key/
+                   progression pickers, the custom builder, the side-by-side
+                   and single-chord "Play" views, voicing-style options).
+  App.tsx         Wires the UI together and holds the app's state
+                   (including the one shared instrument/tuning config that
+                   all three tabs read from).
 ```
 
 The important architectural rule: **components/ and App.tsx never contain
@@ -74,6 +82,18 @@ results. If you ever want to add a new chord type, you add one line to
 - 20 chord types from major/minor triads through 13th chords, all defined
   as interval formulas (see `theory/chordFormulas.ts`) rather than a
   chord-by-chord database.
+- **Chord Progressions**: pick a key, pick a progression (a browsable,
+  tagged library of ~20, stored as Roman numerals - or build your own by
+  Roman numeral or by picking absolute chords), and see it translated into
+  playable voicings for your exact instrument/tuning. The voicings aren't
+  chosen chord-by-chord - a shortest-path search optimises the whole
+  sequence together (fret movement, common tones, bass movement, register)
+  so the app can e.g. pick an inversion of one chord because it makes the
+  next change smoother. Eight playing-style presets (Recommended, Easiest,
+  Open/Closed Chords, Smoothest Voice Leading, Root Position, Inversions,
+  Lowest Register), a side-by-side "Progression View" and a single-chord
+  "Play View" with Prev/Next, per-chord alternative voicings, and the
+  ability to lock a chord's voicing while the rest re-optimises around it.
 
 ## Known simplifications (documented rather than hidden)
 
@@ -90,4 +110,13 @@ results. If you ever want to add a new chord type, you add one line to
   chord-tone coverage, etc.) rather than a full biomechanical fingering
   model. It's deliberately built as a scoring function in one place
   (`theory/voicing.ts`) so it can be refined later without touching
-  anything else.
+  anything else. The progression-level voice-leading score in
+  `theory/voiceLeading.ts` is the same kind of modular heuristic (fret
+  movement, common tones, bass movement, register), not a music-cognition
+  model - it's easy to add more factors later.
+- **Roman numeral case convention in minor keys**: "V" (uppercase) in a
+  minor key is treated as the major dominant chord borrowed from harmonic
+  minor (e.g. i-iv-**V**, extremely common in real progressions), while "v"
+  (lowercase) is the plain minor triad. This is the standard convention in
+  most chord references, but it *is* a convention rather than the only
+  possible reading - documented in `theory/romanNumerals.ts`.
