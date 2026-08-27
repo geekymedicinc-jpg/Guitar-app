@@ -12,7 +12,14 @@ import type { DegreeCategory } from './degreeStyle';
 export interface CellView {
   show: boolean;
   text: string;
-  category: DegreeCategory | 'selected' | 'neutral';
+  /** Any DegreeCategory (chords), a scale-specific category (see
+   *  scaleDegreeStyle.ts), or another string - just becomes `fb-degree-<category>`.
+   *  Fretboard itself has no opinion on what categories mean. */
+  category: DegreeCategory | 'selected' | 'neutral' | string;
+  /** Visually de-emphasise this note (e.g. outside the active learning position). */
+  dim?: boolean;
+  /** Small order badge (e.g. Scale Path step number), shown in the corner of the marker. */
+  order?: number;
 }
 
 const SINGLE_MARKER_FRETS = new Set([3, 5, 7, 9, 15, 17, 19, 21]);
@@ -89,7 +96,10 @@ export default function Fretboard({
                   >
                     <div className="fb-string-line" />
                     {cell.show && (
-                      <span className={`fb-note fb-degree-${cell.category}`}>{cell.text}</span>
+                      <span className={`fb-note fb-degree-${cell.category}${cell.dim ? ' fb-dim' : ''}${cell.text.includes('\n') ? ' fb-note-multiline' : ''}`}>
+                        {cell.text}
+                        {cell.order !== undefined && <span className="fb-order-badge">{cell.order}</span>}
+                      </span>
                     )}
                   </div>
                 );

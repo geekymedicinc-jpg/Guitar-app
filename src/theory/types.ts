@@ -108,6 +108,65 @@ export interface VoicedString {
   degree: ChordDegree | null;
 }
 
+/**
+ * ---------------------------------------------------------------------
+ * Scales (see scaleFormulas.ts / scaleTones.ts / positions.ts / scalePath.ts)
+ * ---------------------------------------------------------------------
+ */
+
+/** A scale degree label, e.g. "1", "b3", "#4", "b7". Purely descriptive -
+ *  it plays no part in the pitch-class math, only in display and in
+ *  spelling notes to match the key (see scaleTones.ts). */
+export type ScaleDegree = string;
+
+/** Coarse grouping used to keep the beginner UI uncluttered - "common"
+ *  scales are surfaced directly, everything else lives behind "More scales". */
+export type ScaleCategory = 'common' | 'modes' | 'minor' | 'additional';
+
+/**
+ * A scale formula, defined purely by intervals (in semitones from the root) -
+ * exactly like ChordFormula. Adding a new scale is just adding one entry to
+ * SCALE_LIBRARY; every other part of the app (fretboard highlighting,
+ * position generation, scale-path finding) automatically understands it.
+ */
+export interface ScaleFormula {
+  id: string;
+  name: string;
+  category: ScaleCategory;
+  /** Semitone offsets from the root, ascending, always starts with 0. */
+  intervals: number[];
+  /** Degree label for each entry in `intervals`, same order/length. */
+  degrees: ScaleDegree[];
+  /** Rough "how commonly used" weight, lower = more common. Only used to
+   *  sort/prioritise within a category, never to hide a scale outright. */
+  commonness: number;
+  /** Very short, one-line educational description (mainly used for modes). */
+  description?: string;
+  /** Semitone offset (matches one entry in `intervals`) of the single most
+   *  defining interval, if any - e.g. the #4 in Lydian, the b2 in Phrygian.
+   *  Used to subtly flag that note in the UI, never to change the math. */
+  characteristicInterval?: number;
+}
+
+/** One resolved note of a scale: a concrete pitch class plus its harmonic
+ *  degree and a display name spelled to match the root's key wherever
+ *  practical (e.g. "E#" rather than "F" in F# major). */
+export interface ScaleTone {
+  pitchClass: PitchClass;
+  degree: ScaleDegree;
+  name: string;
+  isRoot: boolean;
+  isCharacteristic: boolean;
+}
+
+/** An inclusive range of frets, e.g. { start: 0, end: 4 } covers frets 0-4.
+ *  Used for fretboard "positions" / custom fret ranges - pure numbers, no
+ *  instrument knowledge. */
+export interface FretRange {
+  start: number;
+  end: number;
+}
+
 /** One candidate interpretation of a set of notes picked on the fretboard. */
 export interface ChordMatch {
   rootPitchClass: PitchClass;

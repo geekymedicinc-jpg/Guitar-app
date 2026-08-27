@@ -9,3 +9,7 @@ export * from './scales';
 export * from './romanNumerals';
 export * from './progressions';
 export * from './voiceLeading';
+export * from './scaleFormulas';
+export * from './scaleTones';
+export * from './positions';
+export * from './scalePath';

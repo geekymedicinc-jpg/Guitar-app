@@ -8,6 +8,7 @@ import ChordControls from './components/ChordControls';
 import VoicingPanel from './components/VoicingPanel';
 import IdentifyPanel from './components/IdentifyPanel';
 import ProgressionsTab from './components/progressions/ProgressionsTab';
+import ScalesTab from './components/scales/ScalesTab';
 import { degreeCategory } from './components/degreeStyle';
 import { INSTRUMENT_PRESETS, tuningToPitchClasses } from './instruments/presets';
 import {
@@ -30,7 +31,7 @@ import type { CustomTuning } from './storage/settings';
 
 const DEFAULT_PRESET = INSTRUMENT_PRESETS[0]; // 6-string guitar
 
-type Mode = 'chordToFretboard' | 'fretboardToChord' | 'progressions';
+type Mode = 'chordToFretboard' | 'fretboardToChord' | 'progressions' | 'scales';
 
 export default function App() {
   const [mode, setMode] = useState<Mode>('chordToFretboard');
@@ -238,6 +239,9 @@ export default function App() {
         <button type="button" className={mode === 'progressions' ? 'active' : ''} onClick={() => setMode('progressions')}>
           Chord Progressions
         </button>
+        <button type="button" className={mode === 'scales' ? 'active' : ''} onClick={() => setMode('scales')}>
+          Scales
+        </button>
       </div>
 
       <div className="layout">
@@ -316,6 +320,9 @@ export default function App() {
           )}
           {mode === 'progressions' && (
             <ProgressionsTab tuning={tuningPcs} stringNames={tuningNames} numFrets={numFrets} />
+          )}
+          {mode === 'scales' && (
+            <ScalesTab tuning={tuningPcs} stringNames={tuningNames} numFrets={numFrets} />
           )}
         </div>
       </div>

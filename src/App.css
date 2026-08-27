@@ -748,3 +748,144 @@ button, select, input {
   .mode-tabs { flex-wrap: wrap; }
   .mode-tabs button { flex: 1 1 45%; font-size: 0.85rem; }
 }
+
+/* =====================================================================
+   Scales tab
+   ===================================================================== */
+.scales-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scale-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scale-info-heading {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+}
+.scale-info-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.scale-info-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #8a8a96;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  min-width: 64px;
+}
+.scale-info-value {
+  font-weight: 600;
+}
+.scale-info-description {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  color: #55555f;
+  font-style: italic;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-height: 40px;
+  cursor: pointer;
+}
+.checkbox-field input { width: 18px; height: 18px; }
+
+.position-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.position-nav button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #cfcfdb;
+  background: #fff;
+  cursor: pointer;
+  min-height: 40px;
+  font-weight: 600;
+}
+.position-nav button:disabled { opacity: 0.4; cursor: not-allowed; }
+.position-nav-count { font-weight: 700; font-size: 0.9rem; }
+
+.custom-range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.custom-range-row input {
+  width: 70px;
+  padding: 8px 10px;
+  border: 1px solid #cfcfdb;
+  border-radius: 8px;
+  min-height: 40px;
+}
+
+.path-alt-count {
+  font-size: 0.82rem;
+  color: #6b6b76;
+  margin-left: 8px;
+}
+
+.practice-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.practice-score-value { font-size: 1.4rem; font-weight: 800; }
+.practice-score-label { color: #6b6b76; font-size: 0.85rem; }
+
+/* Scale-specific fretboard note colours - deliberately just root vs. other,
+   with characteristic notes only subtly different, to keep visual hierarchy simple. */
+.fb-degree-scale-root { background: #1d4ed8; }
+.fb-degree-scale-tone { background: #16a34a; }
+.fb-degree-scale-characteristic { background: #16a34a; box-shadow: 0 0 0 2px #fbbf24 inset; }
+.fb-degree-practice-correct { background: #16a34a; }
+.fb-degree-practice-incorrect { background: #dc2626; }
+
+.fb-note.fb-dim { opacity: 0.32; }
+.fb-note {
+  white-space: pre-line;
+}
+.fb-note-multiline {
+  width: 34px;
+  height: 34px;
+  font-size: 0.62rem;
+  line-height: 1.05;
+}
+.fb-order-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #1a1a1f;
+  color: #fff;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font-size: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .position-nav { justify-content: center; }
+  .position-nav-count { order: -1; width: 100%; text-align: center; }
+}
