@@ -889,3 +889,198 @@ button, select, input {
   .position-nav { justify-content: center; }
   .position-nav-count { order: -1; width: 100%; text-align: center; }
 }
+
+/* =====================================================================
+   Melody & Riff Creator tab
+   ===================================================================== */
+.melody-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.generate-btn {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 1rem;
+}
+
+.melody-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.chip-static {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f4f4fa;
+  color: #55555f;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.playability-easy { background: #dcfce7; color: #166534; }
+.playability-moderate { background: #fef3c7; color: #92620a; }
+.playability-advanced { background: #fee2e2; color: #991b1b; }
+
+/* Chord context strip */
+.chord-context-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.chord-context-cell {
+  flex: 0 0 auto;
+  min-width: 84px;
+  border: 1px solid #e4e4ec;
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  background: #fbfbfd;
+}
+.chord-context-cell.active {
+  border-color: #1d4ed8;
+  background: #eaf1ff;
+  box-shadow: 0 0 0 1px #1d4ed8 inset;
+}
+.chord-context-bar { display: block; font-size: 0.68rem; color: #8a8a96; }
+.chord-context-name { display: block; font-weight: 800; font-size: 1rem; }
+.chord-context-roman { display: block; font-size: 0.72rem; color: #1d4ed8; font-weight: 700; }
+
+/* Melody-specific fretboard note colours: current/next take priority over root/tone */
+.fb-degree-melody-current {
+  background: #1d4ed8;
+  box-shadow: 0 0 0 3px #93b8ff;
+  transform: scale(1.15);
+}
+.fb-degree-melody-next {
+  background: #fff;
+  color: #1d4ed8;
+  border: 2px dashed #1d4ed8;
+}
+
+/* Playback controls */
+.playback-panel .play-view-heading { gap: 6px; }
+.playback-transport {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.playback-play-btn { min-width: 110px; font-weight: 800; }
+.step-info {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #efeff5;
+  text-align: center;
+}
+.step-info-count { margin: 0 0 4px; font-weight: 800; }
+.step-info-detail { margin: 0; color: #55555f; font-size: 0.9rem; }
+
+/* Timeline */
+.timeline-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 480px;
+}
+.timeline-bar-label {
+  font-size: 0.75rem;
+  color: #8a8a96;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.timeline-row {
+  display: flex;
+  height: 34px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #e4e4ec;
+}
+.timeline-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid #e4e4ec;
+  background: #eaf1ff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  min-width: 10px;
+}
+.timeline-segment.rest {
+  background: repeating-linear-gradient(45deg, #ececf2, #ececf2 5px, #e2e2ea 5px, #e2e2ea 10px);
+  color: #9a9aa6;
+}
+.timeline-rest-mark { font-size: 0.85rem; }
+.timeline-segment.active { background: #1d4ed8; color: #fff; }
+.timeline-segment.active.rest { background: #6b7280; color: #fff; }
+.timeline-beat-row {
+  display: flex;
+  margin-top: 2px;
+}
+.timeline-beat-marker {
+  text-align: center;
+  font-size: 0.68rem;
+  color: #9ca3af;
+}
+
+/* Tablature */
+.tab-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-view {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 480px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.tab-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab-string-label {
+  flex: 0 0 24px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #55555f;
+  text-align: right;
+}
+.tab-line {
+  display: flex;
+  flex: 1;
+  height: 22px;
+  border-top: 1px solid #cfcfdb;
+  border-bottom: 1px solid #cfcfdb;
+}
+.tab-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: #6b6b76;
+  min-width: 14px;
+  border-right: 1px dotted #e4e4ec;
+}
+.tab-cell.active { background: #eaf1ff; color: #1d4ed8; font-weight: 800; }
+
+/* Regenerate row */
+.regenerate-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.regenerate-row button { flex: 1 1 200px; }
+
+@media (max-width: 640px) {
+  .playback-play-btn { flex: 1; }
+  .regenerate-row button { flex: 1 1 100%; }
+}
