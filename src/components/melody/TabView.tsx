@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { PitchClass } from '../../theory/types';
 import type { MelodyNoteEvent } from '../../theory/melody';
 
@@ -18,9 +19,18 @@ interface TabViewProps {
 export default function TabView({ tuning, stringNames, notes, currentIndex }: TabViewProps) {
   const numStrings = tuning.length;
   const displayOrder = [...Array(numStrings).keys()].reverse();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Follow playback, but gently - only scroll when the current note has
+  // actually drifted out of view, never on every tick.
+  useEffect(() => {
+    if (currentIndex === null) return;
+    const active = containerRef.current?.querySelector('.tab-cell.active');
+    active?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+  }, [currentIndex]);
 
   return (
-    <div className="tab-scroll">
+    <div className="tab-scroll" ref={containerRef}>
       <div className="tab-view">
         {displayOrder.map((stringIndex) => (
           <div className="tab-row" key={stringIndex}>

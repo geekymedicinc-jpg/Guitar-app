@@ -22,6 +22,7 @@ import {
   filterVoicings,
   buildStringPitchOffsets,
   identifyChord,
+  resolveReferenceOpenMidi,
 } from './theory';
 import type { StringSelection, PitchClass } from './theory/types';
 import type { VoicingFilterOptions, VoicingSortKey } from './theory/voicing';
@@ -131,6 +132,13 @@ export default function App() {
     if (presetId.startsWith('saved:') || presetId === 'custom') return undefined;
     return INSTRUMENT_PRESETS.find((p) => p.id === presetId)?.note;
   }, [presetId]);
+
+  // Real-world reference pitch per open string, for audio playback only (Melody & Riff Creator) -
+  // uses a preset's known register when available, otherwise infers a sensible default.
+  const referenceOpenMidi = useMemo(() => {
+    const preset = INSTRUMENT_PRESETS.find((p) => p.id === presetId);
+    return resolveReferenceOpenMidi(tuningPcs, preset?.referenceOpenMidi);
+  }, [presetId, tuningPcs]);
 
   // --- Mode 1 derived data ----------------------------------------------
   const formula = getFormulaById(formulaId)!;
@@ -329,7 +337,10 @@ export default function App() {
             <ScalesTab tuning={tuningPcs} stringNames={tuningNames} numFrets={numFrets} />
           )}
           {mode === 'melody' && (
-            <MelodyTab tuning={tuningPcs} stringNames={tuningNames} numFrets={numFrets} />
+            <MelodyTab
+              tuning={tuningPcs} stringNames={tuningNames} numFrets={numFrets}
+              referenceOpenMidi={referenceOpenMidi} instrumentPresetId={presetId}
+            />
           )}
         </div>
       </div>

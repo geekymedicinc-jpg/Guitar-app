@@ -14,3 +14,4 @@ export * from './scaleTones';
 export * from './positions';
 export * from './scalePath';
 export * from './melody';
+export * from './pitchFrequency';

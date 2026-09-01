@@ -1,6 +1,7 @@
 interface StepInfo {
   index: number;
   total: number;
+  noteLabel: string; // e.g. "G3" - octave-aware pitch, blank for rests
   stringName: string;
   fret: number | null;
   degree: string;
@@ -47,15 +48,21 @@ export default function PlaybackControls({
         <button type="button" className={stepMode ? 'active' : ''} onClick={() => !stepMode && onStepModeToggle()}>Step Through</button>
       </div>
 
-      {stepMode && stepInfo && (
+      {stepInfo && (
         <div className="step-info">
-          <p className="step-info-count">Note {stepInfo.index} / {stepInfo.total}</p>
+          {stepMode && <p className="step-info-count">Note {stepInfo.index} / {stepInfo.total}</p>}
           {stepInfo.isRest ? (
-            <p className="step-info-detail">Rest ({stepInfo.durationLabel})</p>
+            <>
+              <p className="step-info-note">Rest</p>
+              <p className="step-info-detail">Duration {stepInfo.durationLabel}</p>
+            </>
           ) : (
-            <p className="step-info-detail">
-              String {stepInfo.stringName} · Fret {stepInfo.fret} · Scale degree {stepInfo.degree} · Duration {stepInfo.durationLabel}
-            </p>
+            <>
+              <p className="step-info-note">{stepInfo.noteLabel}</p>
+              <p className="step-info-detail">
+                String {stepInfo.stringName} · Fret {stepInfo.fret} · Scale degree {stepInfo.degree} · Duration {stepInfo.durationLabel}
+              </p>
+            </>
           )}
         </div>
       )}

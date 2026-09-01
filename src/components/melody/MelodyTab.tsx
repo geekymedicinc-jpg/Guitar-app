@@ -8,31 +8,37 @@ import ChordContextStrip from './ChordContextStrip';
 import MelodyFretboardPlayer from './MelodyFretboardPlayer';
 import MelodyLegend from './MelodyLegend';
 import PlaybackControls from './PlaybackControls';
+import PlaybackOptionsPanel from './PlaybackOptionsPanel';
 import TimelineView from './TimelineView';
 import TabView from './TabView';
 import RegenerateControls from './RegenerateControls';
+import { durationTicksToLabel } from './durationLabel';
 import type { ScaleDisplayMode } from '../scales/scaleDisplay';
 import { getScaleFormulaById, SCALE_LIBRARY } from '../../theory/scaleFormulas';
 import { pitchClassToName } from '../../theory/notes';
+import { midiForPosition, midiNoteLabel } from '../../theory/pitchFrequency';
 import { resolveProgression } from '../../theory/progressions';
 import { PROGRESSION_LIBRARY } from '../../theory/progressions';
 import type { Key, KeyMode, PitchClass } from '../../theory/types';
 import {
-  composeKeepNotes, composeKeepRhythm, composeMelody, randomSeed, secondsPerBeat, ticksToBeats,
+  composeKeepNotes, composeKeepRhythm, composeMelody, randomSeed,
   TIME_SIGNATURES,
 } from '../../theory/melody';
 import type {
   ChordProgressionSlot, DifficultyId, GeneratedMelody, GenerationMode,
   MelodyGenerationOptions, MelodyLengthBars, RhythmComplexityId, StyleId, TimeSignatureId,
 } from '../../theory/melody';
+import { useMelodyPlayback } from '../../audio/useMelodyPlayback';
 
 interface MelodyTabProps {
   tuning: PitchClass[];
   stringNames: string[];
   numFrets: number;
+  referenceOpenMidi: number[];
+  instrumentPresetId: string;
 }
 
-export default function MelodyTab({ tuning, stringNames, numFrets }: MelodyTabProps) {
+export default function MelodyTab({ tuning, stringNames, numFrets, referenceOpenMidi, instrumentPresetId }: MelodyTabProps) {
   const [root, setRoot] = useState<PitchClass>(0);
   const [scaleId, setScaleId] = useState(SCALE_LIBRARY.find((f) => f.id === 'minor-pentatonic') ? 'minor-pentatonic' : 'major');
   const [mode, setMode] = useState<GenerationMode>('scaleOnly');
@@ -54,9 +60,9 @@ export default function MelodyTab({ tuning, stringNames, numFrets }: MelodyTabPr
 
   const [displayMode, setDisplayMode] = useState<ScaleDisplayMode>('names');
   const [melody, setMelody] = useState<GeneratedMelody | null>(null);
-  const [positionIndex, setPositionIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [stepMode, setStepMode] = useState(false);
+
+  const playback = useMelodyPlayback(melody, referenceOpenMidi, instrumentPresetId);
 
   useEffect(() => {
     setFretRange((r) => ({ ...r, end: Math.min(r.end, numFrets), start: Math.min(r.start, numFrets) }));
@@ -64,10 +70,10 @@ export default function MelodyTab({ tuning, stringNames, numFrets }: MelodyTabPr
 
   // The instrument changed under us - a previously generated phrase's
   // fret/string positions would no longer be valid, so ask for a fresh one.
+  // (useMelodyPlayback stops any playing audio and resets position on its own
+  // whenever `melody` changes, including this reset to null.)
   useEffect(() => {
     setMelody(null);
-    setPositionIndex(0);
-    setIsPlaying(false);
   }, [tuning.join(','), numFrets]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const musicKey: Key = useMemo(() => ({ tonic: keyRoot, mode: keyMode }), [keyRoot, keyMode]);
@@ -87,9 +93,10 @@ export default function MelodyTab({ tuning, stringNames, numFrets }: MelodyTabPr
   }
 
   function applyNewMelody(next: GeneratedMelody) {
+    // Assigning a new melody OBJECT triggers useMelodyPlayback's own reset
+    // effect (stops any currently-scheduled audio, clears position) - see
+    // that hook's [melody] effect. We only need to reset our own local UI state here.
     setMelody(next);
-    setPositionIndex(0);
-    setIsPlaying(false);
     setStepMode(false);
   }
 
@@ -112,42 +119,30 @@ export default function MelodyTab({ tuning, stringNames, numFrets }: MelodyTabPr
     applyNewMelody(composeKeepNotes(melody, tuning, numFrets, seed));
   }
 
-  // --- Playback: schedule the advance to the next note based on its own duration ---
-  useEffect(() => {
-    if (!isPlaying || !melody || stepMode) return;
-    if (positionIndex >= melody.notes.length) { setIsPlaying(false); return; }
-    const note = melody.notes[positionIndex];
-    const ms = Math.max(30, ticksToBeats(note.durationTicks) * secondsPerBeat(melody.options.bpm) * 1000);
-    const timer = setTimeout(() => setPositionIndex((i) => i + 1), ms);
-    return () => clearTimeout(timer);
-  }, [isPlaying, positionIndex, melody, stepMode]);
-
-  function handlePlayPause() {
-    if (!melody) return;
-    if (!isPlaying && positionIndex >= melody.notes.length) setPositionIndex(0);
-    setIsPlaying((v) => !v);
+  // Playback (audio + fretboard/timeline/tab animation) is driven entirely by
+  // useMelodyPlayback - a single clock (the Web Audio AudioContext) that both
+  // schedules sound and derives `currentIndex` for every visual component below.
+  function handleStepModeToggle() {
+    setStepMode((v) => !v);
+    if (playback.isPlaying) playback.pause();
   }
-  function handleRestart() { setPositionIndex(0); }
-  function handlePrevNote() { setIsPlaying(false); setPositionIndex((i) => Math.max(0, i - 1)); }
-  function handleNextNote() {
-    setIsPlaying(false);
-    setPositionIndex((i) => Math.min((melody?.notes.length ?? 1) - 1, i + 1));
-  }
-  function handleStepModeToggle() { setStepMode((v) => !v); setIsPlaying(false); }
 
-  const currentIndex = melody && positionIndex < melody.notes.length ? positionIndex : null;
-  const currentNote = currentIndex !== null ? melody!.notes[currentIndex] : null;
+  const currentIndex = playback.currentIndex;
+  const currentNote = currentIndex !== null && melody ? melody.notes[currentIndex] : null;
   const sig = TIME_SIGNATURES[timeSignature];
   const bar = currentNote ? currentNote.bar + 1 : 1;
   const beat = currentNote ? Math.floor(currentNote.tickInBar / sig.ticksPerDisplayBeat) + 1 : 1;
 
-  const stepInfo = currentNote ? {
-    index: positionIndex + 1,
+  const stepInfo = currentNote && currentIndex !== null ? {
+    index: currentIndex + 1,
     total: melody!.notes.length,
+    noteLabel: !currentNote.isRest && currentNote.stringIndex !== null && currentNote.fret !== null
+      ? midiNoteLabel(midiForPosition(referenceOpenMidi, currentNote.stringIndex, currentNote.fret))
+      : '',
     stringName: currentNote.stringIndex !== null ? stringNames[currentNote.stringIndex] : '-',
     fret: currentNote.fret,
     degree: currentNote.degree ?? '-',
-    durationLabel: `${currentNote.durationTicks}/16 beat`,
+    durationLabel: durationTicksToLabel(currentNote.durationTicks),
     isRest: currentNote.isRest,
   } : null;
 
@@ -217,10 +212,22 @@ export default function MelodyTab({ tuning, stringNames, numFrets }: MelodyTabPr
           </section>
 
           <PlaybackControls
-            isPlaying={isPlaying} onPlayPause={handlePlayPause} onRestart={handleRestart}
-            onPrevNote={handlePrevNote} onNextNote={handleNextNote}
+            isPlaying={playback.isPlaying}
+            onPlayPause={() => (playback.isPlaying ? playback.pause() : playback.play())}
+            onRestart={playback.restart}
+            onPrevNote={playback.prevNote} onNextNote={playback.nextNote}
             bar={bar} totalBars={melody.options.lengthBars} beat={beat}
             stepMode={stepMode} onStepModeToggle={handleStepModeToggle} stepInfo={stepInfo}
+          />
+
+          <PlaybackOptionsPanel
+            loop={playback.loop} onLoopChange={playback.setLoop}
+            soundPreset={playback.soundPreset} onSoundPresetChange={playback.setSoundPreset}
+            volume={playback.volume} onVolumeChange={playback.setVolume}
+            muted={playback.muted} onMutedChange={playback.setMuted}
+            playbackSpeed={playback.playbackSpeed} onPlaybackSpeedChange={playback.setPlaybackSpeed}
+            metronomeOn={playback.metronomeOn} onMetronomeOnChange={playback.setMetronomeOn}
+            countIn={playback.countIn} onCountInChange={playback.setCountIn}
           />
 
           <section className="panel">

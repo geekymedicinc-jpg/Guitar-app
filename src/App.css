@@ -1084,3 +1084,59 @@ button, select, input {
   .playback-play-btn { flex: 1; }
   .regenerate-row button { flex: 1 1 100%; }
 }
+
+/* Audio playback options (Sound / Volume / Mute / Loop / Playback Options) */
+.audio-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+.loop-btn { min-height: 44px; }
+.loop-btn.active { background: #eaf1ff; border-color: #1d4ed8; color: #1d4ed8; }
+.audio-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 160px;
+}
+.audio-control > span {
+  font-size: 0.85rem;
+  color: #55555f;
+  font-weight: 600;
+}
+.sound-control select {
+  padding: 9px 10px;
+  border: 1px solid #cfcfdb;
+  border-radius: 8px;
+  min-height: 40px;
+}
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.volume-row input[type="range"] { flex: 1; }
+.mute-btn {
+  border: 1px solid #cfcfdb;
+  background: #fff;
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  flex: 0 0 40px;
+}
+.mute-btn.active { background: #fde8e8; border-color: #dc2626; }
+
+.step-info-note {
+  margin: 0 0 2px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-align: center;
+  color: #1d4ed8;
+}
+
+@media (max-width: 640px) {
+  .audio-controls-row { flex-direction: column; align-items: stretch; }
+}

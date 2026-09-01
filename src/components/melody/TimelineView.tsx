@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { getScaleTones } from '../../theory/scaleTones';
 import type { PitchClass, ScaleFormula } from '../../theory/types';
 import type { MelodyNoteEvent } from '../../theory/melody';
@@ -29,9 +30,16 @@ export default function TimelineView({ notes, timeSignature, currentIndex, root,
   const toneByPc = new Map(getScaleTones(root, scaleFormula).map((t) => [t.pitchClass, t]));
   const bars = Math.max(0, ...notes.map((n) => n.bar + 1));
   const markers = beatMarkers(sig.ticksPerBar, sig.ticksPerDisplayBeat);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (currentIndex === null) return;
+    const active = containerRef.current?.querySelector('.timeline-segment.active');
+    active?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+  }, [currentIndex]);
 
   return (
-    <div className="timeline-scroll">
+    <div className="timeline-scroll" ref={containerRef}>
       <div className="timeline">
         {Array.from({ length: bars }, (_, bar) => {
           const barNotes = notes.filter((n) => n.bar === bar);
